@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instalacja eSIM</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: #f0f0f0;
+        }
+        button {
+            padding: 18px 36px;
+            font-size: 18px;
+            background: #0066ff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 20px;
+        }
+        button:hover {
+            background: #0052cc;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Instalacja karty eSIM</h1>
+    <p>Kliknij przycisk poniżej, aby uruchomić instalację eSIM.</p>
+
+    <button onclick="installESIM()">Dodaj profil eSIM</button>
+
+    <p><small>Jeśli nic się nie stanie, zeskanuj kod QR lub przejdź do Ustawień → Sieć i internet → eSIM.</small></p>
+
+    <script>
+        function installESIM() {
+            // Najlepsze linki w kolejności priorytetu
+            const esimUrls = [
+                // Uniwersalny / testowy link
+                "https://esimsetup.global?carrier=test&profile=TEST-ANDROID-E SIM-9876543210FEDCBA9876543210FEDCBA",
+                
+                // Alternatywne schematy (działają na niektórych urządzeniach)
+                "esim://install?profile=TEST-9876543210FEDCBA",
+                "https://esim.example.com/install?iccid=8901234567890123456789",
+                
+                // Fallback - zwykły link
+                "https://www.example.com/esim-install"
+            ];
+
+            let opened = false;
+
+            for (let url of esimUrls) {
+                try {
+                    window.location.href = url;
+                    opened = true;
+                    break;
+                } catch (e) {
+                    console.log("Nie udało się otworzyć:", url);
+                }
+            }
+
+            // Jeśli żadne przekierowanie nie zadziałało
+            if (!opened) {
+                alert("Przekierowanie do instalacji eSIM nie powiodło się.\n\nSpróbuj zeskanować kod QR lub dodać profil ręcznie w ustawieniach telefonu.");
+            }
+        }
+
+        // Opcjonalnie: automatyczne uruchomienie po załadowaniu strony (niezalecane)
+        // window.onload = () => { installESIM(); };
+    </script>
+
+</body>
+</html>
