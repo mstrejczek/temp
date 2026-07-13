@@ -1,76 +1,76 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instalacja eSIM</title>
+    <title>Installing eSIM...</title>
     <style>
+        /* Clean, mobile-friendly styling */
         body {
-            font-family: Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             text-align: center;
-            padding: 50px;
-            background: #f0f0f0;
+            padding: 50px 20px;
+            color: #333;
         }
-        button {
-            padding: 18px 36px;
-            font-size: 18px;
-            background: #0066ff;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            margin: 20px;
+        .spinner {
+            margin: 20px auto;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top-color: #007aff;
+            animation: spin 1s ease-in-out infinite;
         }
-        button:hover {
-            background: #0052cc;
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
     </style>
+    <script type="text/javascript">
+        window.onload = function() {
+            // 1. Grab the "lpa" parameter from the URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const lpaString = urlParams.get('lpa');
+
+            const messageDiv = document.getElementById('message');
+
+            // 2. If no LPA string is in the link, halt and show an error
+            if (!lpaString) {
+                messageDiv.innerHTML = "<h3>Error: Missing Profile</h3><p>No eSIM configuration was found in this link.</p>";
+                return;
+            }
+
+            // 3. Detect the user's operating system
+            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+
+            // 4. Define the base universal links
+            const iosBase = "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=";
+            const androidBase = "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=";
+
+            // 5. Execute the redirect
+            if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+                // iOS detected
+                window.location.replace(iosBase + lpaString);
+            } else if (/android/i.test(userAgent)) {
+                // Android detected
+                window.location.replace(androidBase + lpaString);
+            } else {
+                // Fallback for desktop users
+                messageDiv.innerHTML = `
+                    <h3>Please open this link on an iPhone or Android device.</h3>
+                    <p>Alternatively, scan your QR code manually using your phone's camera.</p>
+                    <p style="font-size: 0.8em; color: gray; word-break: break-all;">
+                        <strong>Your LPA Code:</strong><br>${lpaString}
+                    </p>`;
+            }
+        };
+    </script>
 </head>
 <body>
-
-    <h1>Instalacja karty eSIM</h1>
-    <p>Kliknij przycisk poniżej, aby uruchomić instalację eSIM.</p>
-
-    <button onclick="installESIM()">Dodaj profil eSIM</button>
-
-    <p><small>Jeśli nic się nie stanie, zeskanuj kod QR lub przejdź do Ustawień → Sieć i internet → eSIM.</small></p>
-
-    <script>
-        function installESIM() {
-            // Najlepsze linki w kolejności priorytetu
-            const esimUrls = [
-                // Uniwersalny / testowy link
-                "https://esimsetup.global?carrier=test&profile=TEST-ANDROID-E SIM-9876543210FEDCBA9876543210FEDCBA",
-                
-                // Alternatywne schematy (działają na niektórych urządzeniach)
-                "esim://install?profile=TEST-9876543210FEDCBA",
-                "https://esim.example.com/install?iccid=8901234567890123456789",
-                
-                // Fallback - zwykły link
-                "https://www.example.com/esim-install"
-            ];
-
-            let opened = false;
-
-            for (let url of esimUrls) {
-                try {
-                    window.location.href = url;
-                    opened = true;
-                    break;
-                } catch (e) {
-                    console.log("Nie udało się otworzyć:", url);
-                }
-            }
-
-            // Jeśli żadne przekierowanie nie zadziałało
-            if (!opened) {
-                alert("Przekierowanie do instalacji eSIM nie powiodło się.\n\nSpróbuj zeskanować kod QR lub dodać profil ręcznie w ustawieniach telefonu.");
-            }
-        }
-
-        // Opcjonalnie: automatyczne uruchomienie po załadowaniu strony (niezalecane)
-        // window.onload = () => { installESIM(); };
-    </script>
-
+    <div id="message">
+        <h2>Setting up your eSIM...</h2>
+        <div class="spinner"></div>
+        <p>Please wait while we redirect you to your phone's cellular settings.</p>
+    </div>
 </body>
 </html>
+
